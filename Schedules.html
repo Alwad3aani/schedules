@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منشئ جداول الأقسام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --ink: #1e293b;
+    --ink-soft: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --primary: #0f766e;
+    --primary-soft: #ccfbf1;
+    --primary-dark: #134e4a;
+    --danger: #dc2626;
+    --warning: #f59e0b;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.1), 0 4px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    overflow: hidden;
+  }
+  body { display: flex; flex-direction: column; }
+
+  /* ====== HEADER ====== */
+  header {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    z-index: 10;
+  }
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; gap: 10px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 16px;
+    color: var(--primary-dark);
+  }
+  .brand-logo {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--primary), #14b8a6);
+    color: white; border-radius: 9px;
+    display: grid; place-items: center;
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(15, 118, 110, 0.3);
+  }
+  .save-status {
+    font-size: 11px; color: var(--ink-soft);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .save-status::before {
+    content: ''; width: 7px; height: 7px;
+    border-radius: 50%; background: #10b981;
+  }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 18px; flex-wrap: wrap;
+  }
+  .tool-group {
+    display: flex; gap: 4px;
+    padding: 0 8px;
+    border-left: 1px solid var(--border);
+  }
+  .tool-group:last-child { border-left: none; }
+  .tool-group:first-child { padding-right: 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    color: var(--ink); cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background: #f1f5f9;
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: var(--primary); color: white;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+  }
+  .btn-danger { color: var(--danger); border-color: #fecaca; }
+  .btn-danger:hover { background: #fef2f2; }
+  .btn-icon { font-size: 15px; }
+
+  .section-selector {
+    display: flex; align-items: center; gap: 8px;
+    margin-right: auto;
+  }
+  .section-selector label {
+    font-size: 13px; color: var(--ink-soft); font-weight: 500;
+  }
+  .section-selector select {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    background: white; color: var(--primary-dark);
+    cursor: pointer; min-width: 180px;
+  }
+
+  /* ====== MAIN GRID ====== */
+  main {
+    flex: 1;
+    overflow: auto;
+    padding: 14px;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(15, 118, 110, 0.04), transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(20, 184, 166, 0.04), transparent 50%),
+      var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .grid-wrapper {
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 90px repeat(40, minmax(34px, 1fr));
+    background: var(--border);
+    gap: 1px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .day-header {
+    background: linear-gradient(180deg, #0f766e 0%, #134e4a 100%);
+    color: white;
+    font-weight: 700; font-size: 13px;
+    text-align: center;
+    padding: 9px 4px;
+    grid-column: span 8;
+    border-left: 1px solid rgba(255,255,255,0.15);
+    letter-spacing: 0.3px;
+  }
+  .period-header {
+    background: #f8fafc;
+    color: var(--ink-soft);
+    font-weight: 600; font-size: 11px;
+    text-align: center;
+    padding: 5px 2px;
+    border-bottom: 1px solid var(--border);
+  }
+  .period-header.day-start {
+    border-right: 2px solid var(--border-strong);
+  }
+  .corner-cell {
+    background: linear-gradient(180deg, #0f766e 0%, #134e4a 100%);
+    color: white;
+    font-weight: 700; font-size: 12px;
+    text-align: center;
+    padding: 8px 4px;
+    grid-row: span 2;
+    display: grid; place-items: center;
+  }
+  .level-label {
+    background: linear-gradient(180deg, #f1f5f9, #e2e8f0);
+    color: var(--ink);
+    font-weight: 700; font-size: 11px;
+    text-align: center;
+    padding: 6px 3px;
+    display: grid; place-items: center;
+    border-left: 2px solid var(--primary);
+    cursor: grab; user-select: none;
+    position: relative;
+  }
+  .level-label:active { cursor: grabbing; }
+  .level-label:hover {
+    background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+  }
+  .level-label.active-level {
+    background: linear-gradient(180deg, var(--primary-soft), #99f6e4);
+    border-left-width: 4px;
+  }
+  .level-label .delete-level {
+    opacity: 0;
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--danger); color: white;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 10px; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .level-label .edit-level {
+    opacity: 0;
+    position: absolute;
+    top: 2px; left: 22px;
+    width: 16px; height: 16px;
+    background: var(--primary); color: white;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 10px; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .level-label:hover .delete-level,
+  .level-label:hover .edit-level { opacity: 1; }
+  .level-label.dragging-level {
+    opacity: 0.45;
+    background: var(--primary-soft);
+  }
+  .level-label.drop-above {
+    box-shadow: inset 0 4px 0 0 var(--primary);
+  }
+  .level-label.drop-below {
+    box-shadow: inset 0 -4px 0 0 var(--primary);
+  }
+
+  .drop-cell {
+    background: white;
+    min-height: 48px;
+    border-bottom: 1px solid var(--border);
+    padding: 2px;
+    transition: background 0.12s;
+    position: relative;
+  }
+  .drop-cell:hover { background: #f8fafc; }
+  .drop-cell.day-start { border-right: 2px solid var(--border-strong); }
+  .drop-cell.drag-over {
+    background: var(--primary-soft);
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+  .drop-cell.drag-invalid {
+    background: #fef2f2;
+    box-shadow: inset 0 0 0 2px var(--danger);
+  }
+
+  .lesson {
+    width: 100%; height: 100%;
+    min-height: 44px;
+    border-radius: 4px;
+    padding: 3px 4px;
+    font-size: 10px; font-weight: 600;
+    color: var(--ink);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    cursor: grab;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    transition: transform 0.12s, box-shadow 0.12s;
+    line-height: 1.2;
+    overflow: hidden;
+    user-select: none;
+    position: relative;
+  }
+  .lesson:hover {
+    transform: scale(1.02);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    z-index: 5;
+  }
+  .lesson:active { cursor: grabbing; }
+  .lesson .lesson-name {
+    font-weight: 700;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lesson .lesson-trainer {
+    font-size: 9px;
+    opacity: 0.75;
+    font-weight: 500;
+    margin-top: 1px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lesson .lesson-room {
+    font-size: 8px;
+    opacity: 0.7;
+    font-weight: 500;
+    margin-top: 1px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: rgba(0,0,0,0.7);
+  }
+  .lesson .remove-lesson,
+  .lesson .edit-lesson {
+    position: absolute;
+    top: 1px;
+    width: 14px; height: 14px;
+    background: rgba(0,0,0,0.45);
+    color: white; border-radius: 50%;
+    display: none;
+    align-items: center; justify-content: center;
+    font-size: 10px; cursor: pointer;
+    transition: background 0.12s;
+  }
+  .lesson .remove-lesson { left: 1px; }
+  .lesson .edit-lesson { left: 18px; }
+  .lesson:hover .remove-lesson,
+  .lesson:hover .edit-lesson { display: flex; }
+  .lesson .remove-lesson:hover { background: var(--danger); }
+  .lesson .edit-lesson:hover { background: var(--primary); }
+  .lesson.dragging { opacity: 0.4; }
+  .lesson .duration-badge {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+    line-height: 1;
+  }
+
+  /* ====== PALETTE WITH LEVEL TABS ====== */
+  .palette-wrapper {
+    background: linear-gradient(0deg, #ffffff 0%, #f8fafc 100%);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+  }
+  .palette-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .palette-header h3 {
+    font-size: 13px; color: var(--ink-soft);
+    font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .palette-header h3::before {
+    content: ''; width: 4px; height: 16px;
+    background: var(--primary); border-radius: 2px;
+  }
+  .level-tabs {
+    display: flex; gap: 4px;
+    padding: 8px 18px 0;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    background: #fafbfc;
+  }
+  .level-tab {
+    padding: 7px 14px;
+    background: white;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 7px 7px 0 0;
+    font-size: 12px; font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    position: relative;
+    bottom: -1px;
+  }
+  .level-tab:hover {
+    color: var(--primary-dark);
+    background: #f1f5f9;
+  }
+  .level-tab.active {
+    background: white;
+    color: var(--primary-dark);
+    border-color: var(--border);
+    border-bottom: 2px solid white;
+    box-shadow: 0 -2px 0 var(--primary) inset;
+  }
+  .level-tab .count {
+    display: inline-block;
+    background: var(--border);
+    color: var(--ink-soft);
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 10px;
+    margin-right: 4px;
+  }
+  .level-tab.active .count {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+
+  .palette {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 12px 18px;
+    min-height: 60px;
+    max-height: 140px;
+    overflow-y: auto;
+    background: white;
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+  .palette.drag-return {
+    background: var(--primary-soft);
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+  .palette-item {
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+    cursor: grab;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: all 0.15s;
+    user-select: none;
+    position: relative;
+    border: 1px solid rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+  }
+  .palette-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+  .palette-item:active { cursor: grabbing; }
+  .palette-item .pi-name { font-weight: 700; }
+  .palette-item .pi-meta {
+    font-size: 9px;
+    opacity: 0.7;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .palette-item .edit-subject {
+    position: absolute;
+    top: -6px; left: -6px;
+    width: 18px; height: 18px;
+    background: white;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    display: none;
+    align-items: center; justify-content: center;
+    font-size: 10px; cursor: pointer;
+    color: var(--ink);
+  }
+  .palette-item:hover .edit-subject { display: flex; }
+  .palette-item.force-shown {
+    outline: 2px dashed var(--primary);
+    outline-offset: 2px;
+    animation: pulseGlow 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { outline-color: var(--primary); }
+    50% { outline-color: rgba(15, 118, 110, 0.3); }
+  }
+  .palette-item .pi-dup-badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    width: 18px; height: 18px;
+    background: var(--danger);
+    border: 2px solid white;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center; justify-content: center;
+    font-size: 11px; cursor: pointer;
+    line-height: 1;
+    box-shadow: var(--shadow);
+  }
+  .palette-item .pi-dup-badge:hover { transform: scale(1.15); }
+  .palette-item .pi-duration {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+    line-height: 1;
+  }
+  .empty-palette {
+    color: var(--ink-soft);
+    font-size: 13px; text-align: center;
+    width: 100%;
+    padding: 14px;
+    font-style: italic;
+  }
+
+  /* ====== MODAL ====== */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    animation: fadeIn 0.2s;
+  }
+  .modal-backdrop.show { display: flex; }
+  @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+  .modal {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    min-width: 400px;
+    max-width: 92vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+    animation: slideUp 0.25s;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+    color: var(--primary-dark);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .modal h3 {
+    font-size: 14px;
+    color: var(--ink);
+    margin: 12px 0 8px;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .form-group input[type="text"],
+  .form-group select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    font-family: inherit; font-size: 14px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    background: white;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .color-option {
+    aspect-ratio: 1;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .color-option:hover { transform: scale(1.08); }
+  .color-option.selected {
+    border-color: var(--ink);
+    transform: scale(1.1);
+  }
+  .color-option.selected::after {
+    content: '✓';
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    color: var(--ink);
+    font-weight: 700; font-size: 14px;
+  }
+  .modal-actions {
+    display: flex; gap: 8px;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Entity list (trainers/rooms) */
+  .entity-list {
+    max-height: 280px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px;
+    background: #fafbfc;
+  }
+  .entity-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    background: white;
+    border: 1px solid var(--border);
+  }
+  .entity-row:last-child { margin-bottom: 0; }
+  .entity-color {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+  .entity-name {
+    flex: 1;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .entity-meta {
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .btn-icon-only {
+    padding: 4px 8px;
+    font-size: 13px;
+    cursor: pointer;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-family: inherit;
+  }
+  .btn-icon-only.delete { color: var(--danger); border-color: #fecaca; }
+  .btn-icon-only:hover { background: #f1f5f9; }
+  .empty-entity {
+    color: var(--ink-soft);
+    font-size: 13px;
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+  }
+  .entity-form {
+    border: 2px dashed var(--primary);
+    border-radius: 8px;
+    padding: 14px;
+    background: var(--primary-soft);
+    margin-bottom: 12px;
+  }
+
+  /* ====== TOAST ====== */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--ink);
+    color: white;
+    padding: 12px 18px;
+    border-radius: 9px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+    max-width: 360px;
+    line-height: 1.5;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--primary); }
+  .toast.error { background: var(--danger); }
+  .toast.warning { background: var(--warning); }
+
+  /* ====== PRINT ====== */
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    html, body {
+      overflow: visible !important;
+      height: auto !important;
+      background: white !important;
+    }
+    header, .palette-wrapper, .modal-backdrop, .toast { display: none !important; }
+    main {
+      overflow: visible !important;
+      padding: 0 !important;
+      height: auto !important;
+      background: white !important;
+    }
+    .grid-wrapper {
+      box-shadow: none !important;
+      border: 1px solid #555 !important;
+      overflow: visible !important;
+      border-radius: 0 !important;
+    }
+    .grid {
+      grid-template-columns: 70px repeat(40, minmax(18px, 1fr)) !important;
+      grid-template-rows: none !important;
+      flex: none !important;
+    }
+    .day-header { font-size: 11px !important; padding: 5px 2px !important; }
+    .period-header { font-size: 9px !important; padding: 3px 1px !important; }
+    .corner-cell { font-size: 11px !important; padding: 5px 2px !important; }
+    .level-label { font-size: 10px !important; padding: 4px 2px !important; }
+    .lesson { font-size: 8px !important; padding: 2px !important; min-height: 38px !important; }
+    .lesson .lesson-trainer { font-size: 7px !important; }
+    .lesson .lesson-room { font-size: 7px !important; }
+    .drop-cell { min-height: 40px !important; }
+    .delete-level, .remove-lesson, .edit-subject, .duration-badge { display: none !important; }
+    .print-header {
+      display: block !important;
+      text-align: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--primary);
+    }
+    .print-header h1 { font-size: 16px; color: var(--primary-dark); margin-bottom: 2px; }
+    .print-header p { font-size: 11px; color: var(--ink-soft); }
+  }
+  .print-header { display: none; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+  .empty-grid {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+  .empty-grid h2 { font-size: 20px; margin-bottom: 8px; color: var(--ink); }
+  .empty-grid p { margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-logo">📅</div>
+      <div>
+        <div>منشئ جداول الأقسام</div>
+        <div class="save-status" id="saveStatus">حفظ تلقائي مفعّل</div>
+      </div>
+    </div>
+    <div class="section-selector">
+      <label>القسم الحالي:</label>
+      <select id="sectionSelect"></select>
+      <button class="btn" onclick="openNewSectionModal()" title="إضافة قسم جديد">
+        <span class="btn-icon">➕</span> قسم جديد
+      </button>
+      <button class="btn btn-danger" onclick="deleteCurrentSection()" title="حذف القسم الحالي">
+        <span class="btn-icon">🗑️</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tool-group">
+      <button class="btn btn-primary" onclick="saveToFile()">
+        <span class="btn-icon">💾</span> حفظ الملف
+      </button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">
+        <span class="btn-icon">📥</span> فتح ملف
+      </button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+
+    <div class="tool-group">
+      <button class="btn" onclick="openAddSubjectModal()">
+        <span class="btn-icon">📚</span> إضافة مادة
+      </button>
+      <button class="btn" onclick="openAddLevelModal()">
+        <span class="btn-icon">📊</span> إضافة مستوى
+      </button>
+    </div>
+
+    <div class="tool-group">
+      <button class="btn" onclick="openManageTrainers()">
+        <span class="btn-icon">👨‍🏫</span> المدربون
+      </button>
+      <button class="btn" onclick="openManageRooms()">
+        <span class="btn-icon">🏛️</span> القاعات
+      </button>
+    </div>
+
+    <div class="tool-group">
+      <button class="btn" onclick="window.print()">
+        <span class="btn-icon">🖨️</span> طباعة
+      </button>
+      <button class="btn btn-danger" onclick="clearSchedule()">
+        <span class="btn-icon">🧹</span> مسح الجدول
+      </button>
+    </div>
+
+    <div class="tool-group" style="margin-right: auto;">
+      <div style="font-size: 12px; color: var(--ink-soft); padding: 7px 12px;">
+        💡 اسحب من الأسفل • كليك يمين على المادة في الجدول لتكرارها
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="print-header">
+    <h1 id="printSectionName">جدول الأقسام</h1>
+    <p id="printDate"></p>
+  </div>
+  <div class="grid-wrapper">
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<div class="palette-wrapper">
+  <div class="palette-header">
+    <h3>المواد المتاحة (لكل مستوى مقرراته)</h3>
+    <button class="btn" onclick="openAddSubjectModal()">
+      <span class="btn-icon">➕</span> إضافة مادة للمستوى الحالي
+    </button>
+  </div>
+  <div class="level-tabs" id="levelTabs"></div>
+  <div class="palette" id="palette"></div>
+</div>
+
+<!-- Add/Edit Subject Modal -->
+<div class="modal-backdrop" id="subjectModal">
+  <div class="modal">
+    <h2><span>📚</span> <span id="subjectModalTitle">إضافة مادة جديدة</span></h2>
+    <div class="form-group">
+      <label>اسم المادة</label>
+      <input type="text" id="subjectName" placeholder="مثال: رياضيات ش1">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>المستوى</label>
+        <select id="subjectLevel"></select>
+      </div>
+      <div class="form-group">
+        <label>عدد الحصص (المدة)</label>
+        <select id="subjectDuration">
+          <option value="1">حصة واحدة</option>
+          <option value="2">حصتين متتاليتين</option>
+          <option value="3">3 حصص متتالية</option>
+          <option value="4">4 حصص متتالية</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>المدرب (لون المادة يأتي من لون المدرب)</label>
+      <div style="display: flex; gap: 8px;">
+        <select id="subjectTrainer" style="flex: 1;"></select>
+        <button class="btn" type="button" onclick="openManageTrainers()" title="إدارة المدربين">
+          <span class="btn-icon">👨‍🏫</span>
+        </button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>القاعة (اختياري)</label>
+      <div style="display: flex; gap: 8px;">
+        <select id="subjectRoom" style="flex: 1;">
+          <option value="">-- بدون تحديد --</option>
+        </select>
+        <button class="btn" type="button" onclick="openManageRooms()" title="إدارة القاعات">
+          <span class="btn-icon">🏛️</span>
+        </button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('subjectModal')">إلغاء</button>
+      <button class="btn btn-danger" id="deleteSubjectBtn" style="display:none" onclick="deleteCurrentSubject()">حذف</button>
+      <button class="btn btn-primary" onclick="saveSubject()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Level Modal -->
+<div class="modal-backdrop" id="levelModal">
+  <div class="modal">
+    <h2><span>📊</span> <span id="levelModalTitle">إضافة مستوى</span></h2>
+    <div class="form-group">
+      <label>اسم المستوى</label>
+      <input type="text" id="levelName" placeholder="مثال: LEVEL-1 أو 101">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('levelModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveLevel()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Section Modal -->
+<div class="modal-backdrop" id="sectionModal">
+  <div class="modal">
+    <h2><span>🏫</span> قسم جديد</h2>
+    <div class="form-group">
+      <label>اسم القسم</label>
+      <input type="text" id="sectionName" placeholder="مثال: قسم الحاسب الآلي">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('sectionModal')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveNewSection()">إنشاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Trainers Management Modal -->
+<div class="modal-backdrop" id="trainerModal">
+  <div class="modal" style="min-width: 480px;">
+    <h2><span>👨‍🏫</span> إدارة المدربين</h2>
+    <div class="entity-list" id="trainerList"></div>
+    <div class="entity-form" id="trainerForm" style="display:none;">
+      <h3 id="trainerFormTitle">إضافة مدرب جديد</h3>
+      <div class="form-group">
+        <label>اسم المدرب</label>
+        <input type="text" id="trainerName" placeholder="مثال: د. أحمد المحمد">
+      </div>
+      <div class="form-group">
+        <label>لون المدرب</label>
+        <div class="color-grid" id="trainerColorGrid"></div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="cancelTrainerForm()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveTrainer()">حفظ</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="addTrainerBtn" onclick="showTrainerForm()" style="width:100%;">
+      <span class="btn-icon">➕</span> إضافة مدرب جديد
+    </button>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('trainerModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rooms Management Modal -->
+<div class="modal-backdrop" id="roomModal">
+  <div class="modal" style="min-width: 460px;">
+    <h2><span>🏛️</span> إدارة القاعات</h2>
+    <p style="font-size: 12px; color: var(--ink-soft); margin-bottom: 10px;">
+      القاعات خاصة بالقسم الحالي
+    </p>
+    <div class="entity-list" id="roomList"></div>
+    <div class="entity-form" id="roomForm" style="display:none;">
+      <h3 id="roomFormTitle">إضافة قاعة جديدة</h3>
+      <div class="form-group">
+        <label>اسم القاعة</label>
+        <input type="text" id="roomName" placeholder="مثال: معمل الحاسب 1">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="cancelRoomForm()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveRoom()">حفظ</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="addRoomBtn" onclick="showRoomForm()" style="width:100%;">
+      <span class="btn-icon">➕</span> إضافة قاعة جديدة
+    </button>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('roomModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============== CONFIG ==============
+const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+const PERIODS_PER_DAY = 8;
+const PALETTE_COLORS = [
+  '#fbbf24', '#f87171', '#86efac', '#fde68a', '#fca5a5',
+  '#a7f3d0', '#67e8f9', '#a5b4fc', '#c4b5fd', '#f0abfc',
+  '#fbcfe8', '#fdba74', '#bef264', '#5eead4', '#93c5fd',
+  '#fde047', '#fb923c', '#34d399', '#22d3ee', '#818cf8',
+  '#e879f9', '#f472b6', '#facc15', '#a3e635'
+];
+
+// ============== STATE ==============
+let state = { sections: {}, currentSection: null };
+let editingSubjectId = null;
+let editingTrainerId = null;
+let editingRoomId = null;
+let editingLevelId = null;
+let selectedTrainerColor = PALETTE_COLORS[0];
+// Subjects right-clicked from grid: shown in palette even when placed (for duplicating)
+let forceShowSubjects = new Set();
+// Track which level row is being dragged for reordering
+let draggedLevelId = null;
+
+function uid(prefix) {
+  return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+}
+
+// ============== STORAGE ==============
+async function autoSaveToStorage() {
+  try {
+    await window.storage.set('timetable_data_v3', JSON.stringify(state));
+    showSaveStatus('تم الحفظ التلقائي');
+  } catch (e) { console.error(e); }
+}
+let autoSaveTimer = null;
+function scheduleAutoSave() {
+  clearTimeout(autoSaveTimer);
+  showSaveStatus('جارٍ الحفظ...', 'pending');
+  autoSaveTimer = setTimeout(autoSaveToStorage, 800);
+}
+function showSaveStatus(text, mode = 'ok') {
+  const el = document.getElementById('saveStatus');
+  el.textContent = text;
+  el.style.opacity = mode === 'pending' ? '0.6' : '1';
+}
+
+async function loadFromStorage() {
+  let loaded = null;
+  for (const key of ['timetable_data_v3', 'timetable_data_v2', 'timetable_data']) {
+    try {
+      const r = await window.storage.get(key);
+      if (r && r.value) { loaded = JSON.parse(r.value); break; }
+    } catch (e) {}
+  }
+  if (loaded) state = migrateAnyToV3(loaded);
+  if (!state.sections || Object.keys(state.sections).length === 0) initDefaultSection();
+  if (!state.currentSection || !state.sections[state.currentSection]) {
+    state.currentSection = Object.keys(state.sections)[0];
+  }
+  const sec = getCurrentSection();
+  if (sec && (!sec.activeLevelId || !sec.levels.find(l => l.id === sec.activeLevelId))) {
+    sec.activeLevelId = sec.levels[0]?.id || null;
+  }
+  renderAll();
+}
+
+function migrateAnyToV3(loadedState) {
+  if (!loadedState.sections) return { sections: {}, currentSection: null };
+  Object.values(loadedState.sections).forEach(sec => {
+    // Migrate levels: string[] -> {id,name}[]
+    if (sec.levels && sec.levels.length > 0 && typeof sec.levels[0] === 'string') {
+      sec.levels = sec.levels.map(name => ({ id: uid('lvl'), name }));
+    }
+    sec.levels = sec.levels || [];
+
+    // Initialize trainers/rooms if missing
+    if (!sec.trainers) {
+      // Build from existing subject colors
+      const colorMap = {};
+      const trainers = [];
+      let idx = 1;
+      (sec.subjects || []).forEach(sub => {
+        if (sub.color && !colorMap[sub.color]) {
+          const tid = uid('trn');
+          colorMap[sub.color] = tid;
+          trainers.push({ id: tid, name: 'مدرب ' + (idx++), color: sub.color });
+        }
+      });
+      sec.trainers = trainers;
+      // Map subject.color -> trainerId
+      (sec.subjects || []).forEach(sub => {
+        if (sub.color && !sub.trainerId) sub.trainerId = colorMap[sub.color];
+        delete sub.color;
+        if (!sub.duration) sub.duration = 1;
+      });
+    }
+    sec.rooms = sec.rooms || [];
+
+    // Ensure subject fields
+    (sec.subjects || []).forEach(sub => {
+      sub.duration = sub.duration || 1;
+    });
+
+    // Migrate schedule: convert keys with level NAME to level ID, and convert string values to {subjectId, duration}
+    const newSchedule = {};
+    Object.entries(sec.schedule || {}).forEach(([key, val]) => {
+      const parts = key.split('|');
+      if (parts.length !== 3) return;
+      let [lvlStr, day, period] = parts;
+      const level = sec.levels.find(l => l.id === lvlStr || l.name === lvlStr);
+      if (!level) return;
+      const newKey = `${level.id}|${day}|${period}`;
+      if (typeof val === 'string') {
+        const sub = sec.subjects.find(s => s.id === val);
+        newSchedule[newKey] = { subjectId: val, duration: sub?.duration || 1 };
+      } else if (val && typeof val === 'object') {
+        newSchedule[newKey] = val;
+      }
+    });
+    sec.schedule = newSchedule;
+  });
+  return loadedState;
+}
+
+function initDefaultSection() {
+  const secId = uid('sec');
+  // Build example trainers
+  const t1 = { id: uid('trn'), name: 'د. أحمد المحمد', color: '#fde047' };
+  const t2 = { id: uid('trn'), name: 'أ. سعد العتيبي', color: '#f87171' };
+  const t3 = { id: uid('trn'), name: 'أ. خالد القحطاني', color: '#86efac' };
+  const t4 = { id: uid('trn'), name: 'د. ناصر الحربي', color: '#a5b4fc' };
+
+  // Build levels
+  const levelDefs = [
+    { name: 'LEVEL-1', subjects: [
+      { name: 'رياضيات ش1', trainer: t1, duration: 2 },
+      { name: 'فيزياء ش1', trainer: t2, duration: 2 },
+      { name: 'حاسب101-ش1', trainer: t3, duration: 2 }
+    ]},
+    { name: 'LEVEL-2', subjects: [
+      { name: 'الفيديو 1 - عملي ش1', trainer: t3, duration: 2 },
+      { name: 'متقدمة - 102 - ش1', trainer: t1, duration: 2 }
+    ]},
+    { name: 'LEVEL-3', subjects: [
+      { name: 'الفيديو 2 - عملي ش1', trainer: t3, duration: 2 },
+      { name: 'التصميم الرقمي نظري', trainer: t4, duration: 1 }
+    ]},
+    { name: 'LEVEL-4', subjects: [
+      { name: 'مشروع - عملي', trainer: t4, duration: 4 }
+    ]},
+    { name: 'LEVEL-5', subjects: [] },
+    { name: '101', subjects: [
+      { name: 'كهرباء 101 - ش1', trainer: t2, duration: 2 },
+      { name: 'تبريد 101 - ش1', trainer: t3, duration: 2 }
+    ]}
+  ];
+
+  const levels = [], subjects = [];
+  levelDefs.forEach(def => {
+    const levelId = uid('lvl');
+    levels.push({ id: levelId, name: def.name });
+    def.subjects.forEach(s => {
+      subjects.push({
+        id: uid('sub'),
+        name: s.name,
+        levelId: levelId,
+        trainerId: s.trainer.id,
+        duration: s.duration,
+        roomId: null
+      });
+    });
+  });
+
+  // Sample rooms
+  const rooms = [
+    { id: uid('rm'), name: 'معمل الحاسب 1' },
+    { id: uid('rm'), name: 'معمل الحاسب 2' },
+    { id: uid('rm'), name: 'قاعة المحاضرات A' }
+  ];
+
+  state.sections[secId] = {
+    name: 'القسم الافتراضي',
+    levels: levels,
+    trainers: [t1, t2, t3, t4],
+    rooms: rooms,
+    subjects: subjects,
+    schedule: {},
+    activeLevelId: levels[0].id
+  };
+  state.currentSection = secId;
+}
+
+// ============== HELPERS ==============
+function getCurrentSection() { return state.sections[state.currentSection]; }
+function getActiveLevel() {
+  const sec = getCurrentSection();
+  if (!sec) return null;
+  return sec.levels.find(l => l.id === sec.activeLevelId) || sec.levels[0];
+}
+function getSubject(id) { return getCurrentSection()?.subjects.find(s => s.id === id); }
+function getTrainer(id) { return getCurrentSection()?.trainers.find(t => t.id === id); }
+function getRoom(id) { return id ? getCurrentSection()?.rooms.find(r => r.id === id) : null; }
+function getSubjectColor(subject) {
+  if (!subject) return '#cbd5e1';
+  const tr = getTrainer(subject.trainerId);
+  return tr?.color || '#cbd5e1';
+}
+
+// ============== OCCUPANCY & CONFLICT ==============
+// Build a map of all cells occupied by lessons (including multi-period spans)
+// occ[`levelId|day|period`] = { startKey, subjectId, trainerId }
+function buildOccupancy(sec) {
+  const occ = {};
+  Object.entries(sec.schedule).forEach(([startKey, entry]) => {
+    const [levelId, day, startPeriodStr] = startKey.split('|');
+    const startPeriod = parseInt(startPeriodStr);
+    const subject = sec.subjects.find(s => s.id === entry.subjectId);
+    if (!subject) return;
+    const duration = entry.duration || 1;
+    for (let i = 0; i < duration; i++) {
+      const p = startPeriod + i;
+      if (p > PERIODS_PER_DAY) break;
+      const cellKey = `${levelId}|${day}|${p}`;
+      occ[cellKey] = {
+        startKey: startKey,
+        subjectId: entry.subjectId,
+        trainerId: subject.trainerId,
+        subjectName: subject.name
+      };
+    }
+  });
+  return occ;
+}
+
+// Check if placing subject at (levelId, day, startPeriod) with given duration is valid
+// ignoreSourceKey: when moving an existing lesson, ignore its current position
+function checkPlacement(sec, levelId, day, startPeriod, duration, subjectId, ignoreSourceKey) {
+  const subject = sec.subjects.find(s => s.id === subjectId);
+  if (!subject) return { ok: false, reason: 'مادة غير موجودة' };
+
+  // 0. Level restriction: subject can only be placed in its assigned level's row
+  if (subject.levelId !== levelId) {
+    const subjectLevel = sec.levels.find(l => l.id === subject.levelId);
+    const targetLevel = sec.levels.find(l => l.id === levelId);
+    return {
+      ok: false,
+      reason: `هذه المادة (${subject.name}) من "${subjectLevel?.name || '?'}" — لا يمكن وضعها في "${targetLevel?.name || '?'}"`
+    };
+  }
+
+  // 1. Bounds check
+  if (startPeriod + duration - 1 > PERIODS_PER_DAY) {
+    return {
+      ok: false,
+      reason: `لا تكفي الحصص في هذا اليوم. المادة تحتاج ${duration} حصص متتالية.`
+    };
+  }
+
+  const occ = buildOccupancy(sec);
+
+  // 2. Space check (same row)
+  for (let i = 0; i < duration; i++) {
+    const p = startPeriod + i;
+    const cellKey = `${levelId}|${day}|${p}`;
+    const cell = occ[cellKey];
+    if (cell && cell.startKey !== ignoreSourceKey) {
+      return {
+        ok: false,
+        reason: `الخانة مشغولة بمادة (${cell.subjectName}) في الحصة ${p}`
+      };
+    }
+  }
+
+  // 3. Trainer conflict check (across all levels, same day, overlapping periods)
+  for (let i = 0; i < duration; i++) {
+    const p = startPeriod + i;
+    for (const otherLevel of sec.levels) {
+      if (otherLevel.id === levelId) continue;  // same-row checked above
+      const cellKey = `${otherLevel.id}|${day}|${p}`;
+      const cell = occ[cellKey];
+      if (cell && cell.trainerId === subject.trainerId && cell.startKey !== ignoreSourceKey) {
+        const tr = getTrainer(subject.trainerId);
+        return {
+          ok: false,
+          reason: `تعارض المدرب: ${tr?.name || '?'} لديه (${cell.subjectName}) في ${otherLevel.name} - الحصة ${p}`
+        };
+      }
+    }
+  }
+
+  return { ok: true };
+}
+
+// ============== RENDERING ==============
+function renderAll() {
+  renderSectionSelector();
+  renderGrid();
+  renderLevelTabs();
+  renderPalette();
+  updatePrintHeader();
+}
+
+function updatePrintHeader() {
+  const sec = getCurrentSection();
+  if (sec) {
+    document.getElementById('printSectionName').textContent = 'جدول: ' + sec.name;
+    document.getElementById('printDate').textContent = new Date().toLocaleDateString('ar-SA');
+  }
+}
+
+function renderSectionSelector() {
+  const sel = document.getElementById('sectionSelect');
+  sel.innerHTML = '';
+  Object.entries(state.sections).forEach(([id, sec]) => {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = sec.name;
+    if (id === state.currentSection) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.onchange = () => {
+    state.currentSection = sel.value;
+    forceShowSubjects = new Set();
+    renderAll();
+  };
+}
+
+function renderGrid() {
+  const sec = getCurrentSection();
+  if (!sec) return;
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  // Distribute level rows to fill available height (with minimum readable size)
+  const rowCount = Math.max(1, sec.levels.length);
+  grid.style.gridTemplateRows = `auto auto repeat(${rowCount}, minmax(48px, 1fr))`;
+
+  // Row 1: corner + day headers
+  const corner = document.createElement('div');
+  corner.className = 'corner-cell';
+  corner.textContent = 'المستوى';
+  grid.appendChild(corner);
+
+  DAYS.forEach(day => {
+    const dh = document.createElement('div');
+    dh.className = 'day-header';
+    dh.textContent = day;
+    grid.appendChild(dh);
+  });
+
+  // Row 2: period numbers
+  for (let d = 0; d < DAYS.length; d++) {
+    for (let p = 1; p <= PERIODS_PER_DAY; p++) {
+      const ph = document.createElement('div');
+      ph.className = 'period-header';
+      if (p === 1) ph.classList.add('day-start');
+      ph.textContent = p;
+      grid.appendChild(ph);
+    }
+  }
+
+  if (sec.levels.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.gridColumn = '1 / -1';
+    empty.style.background = 'white';
+    empty.innerHTML = `<div class="empty-grid">
+        <h2>لا توجد مستويات حالياً</h2>
+        <p>ابدأ بإضافة مستوى أو صف للقسم</p>
+        <button class="btn btn-primary" onclick="openAddLevelModal()">
+          <span class="btn-icon">➕</span> إضافة مستوى
+        </button></div>`;
+    grid.appendChild(empty);
+    return;
+  }
+
+  const occ = buildOccupancy(sec);
+
+  sec.levels.forEach(level => {
+    // Level label
+    const lbl = document.createElement('div');
+    lbl.className = 'level-label';
+    if (level.id === sec.activeLevelId) lbl.classList.add('active-level');
+    lbl.title = `${level.name} — اسحب لتغيير الترتيب`;
+    lbl.draggable = true;
+    lbl.innerHTML = `<span>${escapeHtml(level.name)}</span>
+      <div class="edit-level" title="تعديل اسم المستوى">✎</div>
+      <div class="delete-level" title="حذف المستوى">×</div>`;
+    lbl.addEventListener('click', (e) => {
+      if (e.target.classList.contains('delete-level') || e.target.classList.contains('edit-level')) return;
+      sec.activeLevelId = level.id;
+      renderAll();
+    });
+    lbl.querySelector('.edit-level').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEditLevelModal(level.id);
+    });
+    lbl.querySelector('.delete-level').addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteLevel(level.id);
+    });
+    // Drag handlers for reordering
+    lbl.addEventListener('dragstart', (e) => {
+      if (e.target.classList.contains('edit-level') || e.target.classList.contains('delete-level')) {
+        e.preventDefault();
+        return;
+      }
+      draggedLevelId = level.id;
+      lbl.classList.add('dragging-level');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/level', level.id); } catch (_) {}
+    });
+    lbl.addEventListener('dragend', () => {
+      lbl.classList.remove('dragging-level');
+      document.querySelectorAll('.level-label.drop-above, .level-label.drop-below').forEach(el => {
+        el.classList.remove('drop-above', 'drop-below');
+      });
+      draggedLevelId = null;
+    });
+    lbl.addEventListener('dragover', (e) => {
+      if (!draggedLevelId || draggedLevelId === level.id) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const rect = lbl.getBoundingClientRect();
+      const isAbove = (e.clientY - rect.top) < rect.height / 2;
+      lbl.classList.toggle('drop-above', isAbove);
+      lbl.classList.toggle('drop-below', !isAbove);
+    });
+    lbl.addEventListener('dragleave', () => {
+      lbl.classList.remove('drop-above', 'drop-below');
+    });
+    lbl.addEventListener('drop', (e) => {
+      if (!draggedLevelId || draggedLevelId === level.id) return;
+      e.preventDefault();
+      const rect = lbl.getBoundingClientRect();
+      const isAbove = (e.clientY - rect.top) < rect.height / 2;
+      lbl.classList.remove('drop-above', 'drop-below');
+      reorderLevel(draggedLevelId, level.id, isAbove ? 'above' : 'below');
+    });
+    grid.appendChild(lbl);
+
+    // Day/period cells: iterate, skip cells consumed by multi-period spans
+    for (let d = 0; d < DAYS.length; d++) {
+      for (let p = 1; p <= PERIODS_PER_DAY; p++) {
+        const cellKey = `${level.id}|${d}|${p}`;
+        const startKey = `${level.id}|${d}|${p}`;
+        const cellOcc = occ[cellKey];
+
+        // If this cell is consumed by a multi-period span starting earlier, skip
+        if (cellOcc && cellOcc.startKey !== startKey) continue;
+
+        const cell = document.createElement('div');
+        cell.className = 'drop-cell';
+        if (p === 1) cell.classList.add('day-start');
+        cell.dataset.levelId = level.id;
+        cell.dataset.day = d;
+        cell.dataset.period = p;
+
+        // If lesson starts here, render and apply span
+        const entry = sec.schedule[startKey];
+        if (entry) {
+          const subject = sec.subjects.find(s => s.id === entry.subjectId);
+          if (subject) {
+            const duration = entry.duration || 1;
+            if (duration > 1) cell.style.gridColumn = 'span ' + duration;
+            const lesson = createLessonElement(subject, startKey, duration);
+            cell.appendChild(lesson);
+          }
+        }
+
+        cell.addEventListener('dragover', handleDragOver);
+        cell.addEventListener('dragleave', handleDragLeave);
+        cell.addEventListener('drop', handleDrop);
+        grid.appendChild(cell);
+      }
+    }
+  });
+}
+
+function createLessonElement(subject, sourceKey, duration) {
+  const lesson = document.createElement('div');
+  lesson.className = 'lesson';
+  lesson.style.background = getSubjectColor(subject);
+  lesson.dataset.subjectId = subject.id;
+  lesson.dataset.sourceKey = sourceKey;
+  lesson.draggable = true;
+
+  const trainer = getTrainer(subject.trainerId);
+  const trainerName = trainer ? trainer.name : '';
+  const room = getRoom(subject.roomId);
+  const roomName = room ? room.name : '';
+  lesson.title = `${subject.name}${trainerName ? ' • المدرب: ' + trainerName : ''}${roomName ? ' • القاعة: ' + roomName : ''}${duration > 1 ? ' • ' + duration + ' حصص' : ''}`;
+
+  lesson.innerHTML = `
+    <div class="lesson-name">${escapeHtml(subject.name)}</div>
+    ${trainerName ? `<div class="lesson-trainer">${escapeHtml(trainerName)}</div>` : ''}
+    ${roomName ? `<div class="lesson-room">📍 ${escapeHtml(roomName)}</div>` : ''}
+    ${duration > 1 ? `<div class="duration-badge">${duration}</div>` : ''}
+    <div class="remove-lesson" title="إزالة من الجدول">×</div>
+    <div class="edit-lesson" title="تعديل المادة">✎</div>
+  `;
+  lesson.addEventListener('dragstart', handleDragStart);
+  lesson.addEventListener('dragend', handleDragEnd);
+  lesson.querySelector('.remove-lesson').addEventListener('click', (e) => {
+    e.stopPropagation();
+    removeLesson(sourceKey);
+  });
+  lesson.querySelector('.edit-lesson').addEventListener('click', (e) => {
+    e.stopPropagation();
+    editSubject(subject.id);
+  });
+  // Right-click on a placed lesson: bring the subject back to the palette (for duplicating)
+  lesson.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (forceShowSubjects.has(subject.id)) {
+      showToast(`${subject.name} متاحة بالفعل في اللوحة`, '', 1800);
+      return;
+    }
+    forceShowSubjects.add(subject.id);
+    renderPalette();
+    renderLevelTabs();
+    showToast(`✓ ${subject.name} متاحة في اللوحة لتكرارها`, 'success', 2000);
+  });
+  return lesson;
+}
+
+function renderLevelTabs() {
+  const sec = getCurrentSection();
+  if (!sec) return;
+  const tabs = document.getElementById('levelTabs');
+  tabs.innerHTML = '';
+  const placedIds = new Set(Object.values(sec.schedule).map(e => e.subjectId));
+  sec.levels.forEach(level => {
+    const all = sec.subjects.filter(s => s.levelId === level.id);
+    const available = all.filter(s => !placedIds.has(s.id) || forceShowSubjects.has(s.id)).length;
+    const total = all.length;
+    const tab = document.createElement('div');
+    tab.className = 'level-tab' + (level.id === sec.activeLevelId ? ' active' : '');
+    tab.title = `${available} متاحة من ${total}`;
+    tab.innerHTML = `<span class="count">${available}/${total}</span> ${escapeHtml(level.name)}`;
+    tab.onclick = () => { sec.activeLevelId = level.id; renderAll(); };
+    tabs.appendChild(tab);
+  });
+}
+
+function renderPalette() {
+  const sec = getCurrentSection();
+  if (!sec) return;
+  const palette = document.getElementById('palette');
+  palette.innerHTML = '';
+  const activeLevel = getActiveLevel();
+  if (!activeLevel) {
+    palette.innerHTML = '<div class="empty-palette">أضف مستوى أولاً ثم أضف مواده</div>';
+    return;
+  }
+  const allLevelSubjects = sec.subjects.filter(s => s.levelId === activeLevel.id);
+  if (allLevelSubjects.length === 0) {
+    palette.innerHTML = `<div class="empty-palette">لا توجد مواد لـ <strong>${escapeHtml(activeLevel.name)}</strong>. اضغط "إضافة مادة" لإضافة أول مادة.</div>`;
+    return;
+  }
+  const placedIds = new Set(Object.values(sec.schedule).map(e => e.subjectId));
+  const availableSubjects = allLevelSubjects.filter(s => !placedIds.has(s.id) || forceShowSubjects.has(s.id));
+  if (availableSubjects.length === 0) {
+    palette.innerHTML = `<div class="empty-palette">🎉 كل مواد <strong>${escapeHtml(activeLevel.name)}</strong> موضوعة في الجدول. (يمكنك سحب أي مادة من الجدول لهنا لإرجاعها، أو كليك يمين عليها لتكرارها)</div>`;
+    return;
+  }
+  availableSubjects.forEach(subject => {
+    const trainer = getTrainer(subject.trainerId);
+    const room = getRoom(subject.roomId);
+    const isForceShown = placedIds.has(subject.id) && forceShowSubjects.has(subject.id);
+    const item = document.createElement('div');
+    item.className = 'palette-item' + (isForceShown ? ' force-shown' : '');
+    item.style.background = getSubjectColor(subject);
+    item.dataset.subjectId = subject.id;
+    item.draggable = true;
+    item.title = `${subject.name}${trainer ? ' • ' + trainer.name : ''}${room ? ' • ' + room.name : ''} • ${subject.duration} حصة${isForceShown ? ' • نسخة مكررة (موضوعة بالفعل في الجدول)' : ''}`;
+    item.innerHTML = `
+      <div class="pi-name">${escapeHtml(subject.name)}</div>
+      ${trainer ? `<div class="pi-meta">${escapeHtml(trainer.name)}</div>` : ''}
+      ${room ? `<div class="pi-meta">📍 ${escapeHtml(room.name)}</div>` : ''}
+      ${subject.duration > 1 ? `<div class="pi-duration">${subject.duration}</div>` : ''}
+      ${isForceShown ? `<div class="pi-dup-badge" title="إلغاء التكرار">×</div>` : ''}
+      <div class="edit-subject" title="تعديل">✎</div>
+    `;
+    item.querySelector('.edit-subject').addEventListener('click', (e) => {
+      e.stopPropagation();
+      editSubject(subject.id);
+    });
+    const dupBadge = item.querySelector('.pi-dup-badge');
+    if (dupBadge) {
+      dupBadge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        forceShowSubjects.delete(subject.id);
+        renderPalette();
+        renderLevelTabs();
+      });
+    }
+    item.addEventListener('dragstart', handleDragStart);
+    item.addEventListener('dragend', handleDragEnd);
+    palette.appendChild(item);
+  });
+}
+
+// ============== DRAG & DROP ==============
+let draggedSubjectId = null;
+let draggedFromKey = null;
+let draggedDuration = 1;
+
+function handleDragStart(e) {
+  draggedSubjectId = e.currentTarget.dataset.subjectId;
+  draggedFromKey = e.currentTarget.dataset.sourceKey || null;
+  const subject = getSubject(draggedSubjectId);
+  if (draggedFromKey) {
+    // dragging existing scheduled lesson
+    const entry = getCurrentSection().schedule[draggedFromKey];
+    draggedDuration = entry?.duration || 1;
+  } else {
+    // dragging from palette - use subject's own duration
+    draggedDuration = subject?.duration || 1;
+  }
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', draggedSubjectId);
+}
+
+function handleDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  draggedSubjectId = null;
+  draggedFromKey = null;
+  draggedDuration = 1;
+  document.querySelectorAll('.drag-over, .drag-invalid').forEach(el => {
+    el.classList.remove('drag-over', 'drag-invalid');
+  });
+}
+
+function handleDragOver(e) {
+  if (!draggedSubjectId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.currentTarget.classList.add('drag-over');
+}
+function handleDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (!draggedSubjectId) return;
+
+  const sec = getCurrentSection();
+  const levelId = e.currentTarget.dataset.levelId;
+  const day = parseInt(e.currentTarget.dataset.day);
+  const period = parseInt(e.currentTarget.dataset.period);
+  const targetKey = `${levelId}|${day}|${period}`;
+
+  // Run placement check
+  const result = checkPlacement(sec, levelId, day, period, draggedDuration, draggedSubjectId, draggedFromKey);
+  if (!result.ok) {
+    showToast('⚠️ ' + result.reason, 'error', 4500);
+    return;
+  }
+
+  // Clear source if moving
+  if (draggedFromKey && draggedFromKey !== targetKey) {
+    delete sec.schedule[draggedFromKey];
+  }
+
+  sec.schedule[targetKey] = { subjectId: draggedSubjectId, duration: draggedDuration };
+  // If we dragged from palette, consume the "force show" state if present
+  if (!draggedFromKey) {
+    forceShowSubjects.delete(draggedSubjectId);
+  }
+  renderAll();
+  scheduleAutoSave();
+}
+
+function removeLesson(key) {
+  const sec = getCurrentSection();
+  delete sec.schedule[key];
+  renderGrid();
+  scheduleAutoSave();
+}
+
+// ============== SUBJECT MGMT ==============
+function openAddSubjectModal() {
+  const sec = getCurrentSection();
+  if (!sec || sec.levels.length === 0) {
+    showToast('أضف مستوى أولاً', 'error');
+    return;
+  }
+  if (!sec.trainers || sec.trainers.length === 0) {
+    showToast('أضف مدرباً أولاً من زر "المدربون"', 'error', 3500);
+    openManageTrainers();
+    return;
+  }
+
+  editingSubjectId = null;
+  document.getElementById('subjectModalTitle').textContent = 'إضافة مادة جديدة';
+  document.getElementById('subjectName').value = '';
+  document.getElementById('subjectDuration').value = '1';
+  document.getElementById('deleteSubjectBtn').style.display = 'none';
+
+  populateSubjectModalDropdowns(sec.activeLevelId, sec.trainers[0].id, null);
+  showModal('subjectModal');
+  setTimeout(() => document.getElementById('subjectName').focus(), 100);
+}
+
+function editSubject(id) {
+  const sec = getCurrentSection();
+  const subject = sec.subjects.find(s => s.id === id);
+  if (!subject) return;
+  editingSubjectId = id;
+  document.getElementById('subjectModalTitle').textContent = 'تعديل المادة';
+  document.getElementById('subjectName').value = subject.name;
+  document.getElementById('subjectDuration').value = String(subject.duration || 1);
+  document.getElementById('deleteSubjectBtn').style.display = 'inline-flex';
+
+  populateSubjectModalDropdowns(subject.levelId, subject.trainerId, subject.roomId);
+  showModal('subjectModal');
+}
+
+function populateSubjectModalDropdowns(selectedLevelId, selectedTrainerId, selectedRoomId) {
+  const sec = getCurrentSection();
+  const lvlSel = document.getElementById('subjectLevel');
+  lvlSel.innerHTML = '';
+  sec.levels.forEach(l => {
+    const opt = document.createElement('option');
+    opt.value = l.id;
+    opt.textContent = l.name;
+    if (l.id === selectedLevelId) opt.selected = true;
+    lvlSel.appendChild(opt);
+  });
+
+  const trnSel = document.getElementById('subjectTrainer');
+  trnSel.innerHTML = '';
+  if (sec.trainers.length === 0) {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = '-- لا يوجد مدربون --';
+    trnSel.appendChild(opt);
+  } else {
+    sec.trainers.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = t.name;
+      if (t.id === selectedTrainerId) opt.selected = true;
+      trnSel.appendChild(opt);
+    });
+  }
+
+  const rmSel = document.getElementById('subjectRoom');
+  rmSel.innerHTML = '<option value="">-- بدون تحديد --</option>';
+  sec.rooms.forEach(r => {
+    const opt = document.createElement('option');
+    opt.value = r.id;
+    opt.textContent = r.name;
+    if (r.id === selectedRoomId) opt.selected = true;
+    rmSel.appendChild(opt);
+  });
+}
+
+function saveSubject() {
+  const name = document.getElementById('subjectName').value.trim();
+  const levelId = document.getElementById('subjectLevel').value;
+  const trainerId = document.getElementById('subjectTrainer').value;
+  const roomId = document.getElementById('subjectRoom').value || null;
+  const duration = parseInt(document.getElementById('subjectDuration').value);
+
+  if (!name) return showToast('الرجاء إدخال اسم المادة', 'error');
+  if (!trainerId) return showToast('الرجاء اختيار مدرب', 'error');
+  if (!levelId) return showToast('الرجاء اختيار مستوى', 'error');
+
+  const sec = getCurrentSection();
+  if (editingSubjectId) {
+    const subject = sec.subjects.find(s => s.id === editingSubjectId);
+    const oldLevelId = subject.levelId;
+    const oldDuration = subject.duration;
+    subject.name = name;
+    subject.levelId = levelId;
+    subject.trainerId = trainerId;
+    subject.duration = duration;
+    subject.roomId = roomId;
+    // If level changed, schedule entries need cleanup (subject was at old level rows)
+    if (oldLevelId !== levelId) {
+      // Remove this subject from schedule entries not in the new level
+      Object.keys(sec.schedule).forEach(key => {
+        if (sec.schedule[key].subjectId === editingSubjectId) {
+          const [keyLevel] = key.split('|');
+          if (keyLevel !== levelId) delete sec.schedule[key];
+        }
+      });
+    }
+    // If duration changed, update scheduled entries
+    if (oldDuration !== duration) {
+      Object.keys(sec.schedule).forEach(key => {
+        if (sec.schedule[key].subjectId === editingSubjectId) {
+          // Validate new duration fits, otherwise remove
+          const [kLvl, kDay, kPeriod] = key.split('|');
+          if (parseInt(kPeriod) + duration - 1 > PERIODS_PER_DAY) {
+            delete sec.schedule[key];
+          } else {
+            sec.schedule[key].duration = duration;
+          }
+        }
+      });
+    }
+  } else {
+    sec.subjects.push({
+      id: uid('sub'),
+      name, levelId, trainerId, roomId,
+      duration
+    });
+    sec.activeLevelId = levelId;
+  }
+  closeModal('subjectModal');
+  renderAll();
+  scheduleAutoSave();
+}
+
+function deleteCurrentSubject() {
+  if (!editingSubjectId) return;
+  if (!confirm('حذف هذه المادة سيؤدي إلى إزالتها من جميع الحصص. هل أنت متأكد؟')) return;
+  const sec = getCurrentSection();
+  sec.subjects = sec.subjects.filter(s => s.id !== editingSubjectId);
+  Object.keys(sec.schedule).forEach(key => {
+    if (sec.schedule[key].subjectId === editingSubjectId) delete sec.schedule[key];
+  });
+  closeModal('subjectModal');
+  renderAll();
+  scheduleAutoSave();
+}
+
+// ============== TRAINER MGMT ==============
+function openManageTrainers() {
+  document.getElementById('trainerForm').style.display = 'none';
+  document.getElementById('addTrainerBtn').style.display = 'block';
+  renderTrainerList();
+  showModal('trainerModal');
+}
+
+function renderTrainerList() {
+  const sec = getCurrentSection();
+  const list = document.getElementById('trainerList');
+  list.innerHTML = '';
+  if (!sec.trainers || sec.trainers.length === 0) {
+    list.innerHTML = '<div class="empty-entity">لا يوجد مدربون. اضغط "إضافة مدرب" لإضافة أول مدرب.</div>';
+    return;
+  }
+  sec.trainers.forEach(t => {
+    const usedCount = sec.subjects.filter(s => s.trainerId === t.id).length;
+    const row = document.createElement('div');
+    row.className = 'entity-row';
+    row.innerHTML = `
+      <div class="entity-color" style="background: ${t.color};"></div>
+      <div style="flex:1;">
+        <div class="entity-name">${escapeHtml(t.name)}</div>
+        <div class="entity-meta">${usedCount} مادة مرتبطة</div>
+      </div>
+      <button class="btn-icon-only" data-act="edit">✎ تعديل</button>
+      <button class="btn-icon-only delete" data-act="delete">🗑️</button>
+    `;
+    row.querySelector('[data-act=edit]').onclick = () => editTrainer(t.id);
+    row.querySelector('[data-act=delete]').onclick = () => deleteTrainer(t.id);
+    list.appendChild(row);
+  });
+}
+
+function showTrainerForm() {
+  editingTrainerId = null;
+  document.getElementById('trainerFormTitle').textContent = 'إضافة مدرب جديد';
+  document.getElementById('trainerName').value = '';
+  selectedTrainerColor = pickAvailableColor();
+  renderTrainerColorGrid();
+  document.getElementById('trainerForm').style.display = 'block';
+  document.getElementById('addTrainerBtn').style.display = 'none';
+  setTimeout(() => document.getElementById('trainerName').focus(), 100);
+}
+
+function pickAvailableColor() {
+  const sec = getCurrentSection();
+  const used = new Set(sec.trainers.map(t => t.color));
+  const avail = PALETTE_COLORS.find(c => !used.has(c));
+  return avail || PALETTE_COLORS[Math.floor(Math.random() * PALETTE_COLORS.length)];
+}
+
+function editTrainer(id) {
+  const sec = getCurrentSection();
+  const t = sec.trainers.find(x => x.id === id);
+  if (!t) return;
+  editingTrainerId = id;
+  document.getElementById('trainerFormTitle').textContent = 'تعديل المدرب';
+  document.getElementById('trainerName').value = t.name;
+  selectedTrainerColor = t.color;
+  renderTrainerColorGrid();
+  document.getElementById('trainerForm').style.display = 'block';
+  document.getElementById('addTrainerBtn').style.display = 'none';
+}
+
+function renderTrainerColorGrid() {
+  const grid = document.getElementById('trainerColorGrid');
+  grid.innerHTML = '';
+  PALETTE_COLORS.forEach(color => {
+    const opt = document.createElement('div');
+    opt.className = 'color-option' + (color === selectedTrainerColor ? ' selected' : '');
+    opt.style.background = color;
+    opt.onclick = () => { selectedTrainerColor = color; renderTrainerColorGrid(); };
+    grid.appendChild(opt);
+  });
+}
+
+function cancelTrainerForm() {
+  document.getElementById('trainerForm').style.display = 'none';
+  document.getElementById('addTrainerBtn').style.display = 'block';
+  editingTrainerId = null;
+}
+
+function saveTrainer() {
+  const name = document.getElementById('trainerName').value.trim();
+  if (!name) return showToast('الرجاء إدخال اسم المدرب', 'error');
+  const sec = getCurrentSection();
+  if (editingTrainerId) {
+    const t = sec.trainers.find(x => x.id === editingTrainerId);
+    t.name = name;
+    t.color = selectedTrainerColor;
+  } else {
+    sec.trainers.push({
+      id: uid('trn'),
+      name: name,
+      color: selectedTrainerColor
+    });
+  }
+  cancelTrainerForm();
+  renderTrainerList();
+  renderAll();
+  scheduleAutoSave();
+}
+
+function deleteTrainer(id) {
+  const sec = getCurrentSection();
+  const usedCount = sec.subjects.filter(s => s.trainerId === id).length;
+  if (usedCount > 0) {
+    showToast(`لا يمكن الحذف: هذا المدرب يدرّس ${usedCount} مادة. غيّر مدرّبها أولاً.`, 'error', 4000);
+    return;
+  }
+  const t = sec.trainers.find(x => x.id === id);
+  if (!confirm(`حذف المدرب "${t.name}"؟`)) return;
+  sec.trainers = sec.trainers.filter(x => x.id !== id);
+  renderTrainerList();
+  renderAll();
+  scheduleAutoSave();
+}
+
+// ============== ROOM MGMT ==============
+function openManageRooms() {
+  document.getElementById('roomForm').style.display = 'none';
+  document.getElementById('addRoomBtn').style.display = 'block';
+  renderRoomList();
+  showModal('roomModal');
+}
+
+function renderRoomList() {
+  const sec = getCurrentSection();
+  const list = document.getElementById('roomList');
+  list.innerHTML = '';
+  if (!sec.rooms || sec.rooms.length === 0) {
+    list.innerHTML = '<div class="empty-entity">لا توجد قاعات. اضغط "إضافة قاعة" لإضافة أول قاعة.</div>';
+    return;
+  }
+  sec.rooms.forEach(r => {
+    const usedCount = sec.subjects.filter(s => s.roomId === r.id).length;
+    const row = document.createElement('div');
+    row.className = 'entity-row';
+    row.innerHTML = `
+      <div style="font-size: 18px;">🏛️</div>
+      <div style="flex:1;">
+        <div class="entity-name">${escapeHtml(r.name)}</div>
+        <div class="entity-meta">${usedCount} مادة تستخدمها</div>
+      </div>
+      <button class="btn-icon-only" data-act="edit">✎ تعديل</button>
+      <button class="btn-icon-only delete" data-act="delete">🗑️</button>
+    `;
+    row.querySelector('[data-act=edit]').onclick = () => editRoom(r.id);
+    row.querySelector('[data-act=delete]').onclick = () => deleteRoom(r.id);
+    list.appendChild(row);
+  });
+}
+
+function showRoomForm() {
+  editingRoomId = null;
+  document.getElementById('roomFormTitle').textContent = 'إضافة قاعة جديدة';
+  document.getElementById('roomName').value = '';
+  document.getElementById('roomForm').style.display = 'block';
+  document.getElementById('addRoomBtn').style.display = 'none';
+  setTimeout(() => document.getElementById('roomName').focus(), 100);
+}
+
+function editRoom(id) {
+  const sec = getCurrentSection();
+  const r = sec.rooms.find(x => x.id === id);
+  if (!r) return;
+  editingRoomId = id;
+  document.getElementById('roomFormTitle').textContent = 'تعديل القاعة';
+  document.getElementById('roomName').value = r.name;
+  document.getElementById('roomForm').style.display = 'block';
+  document.getElementById('addRoomBtn').style.display = 'none';
+}
+
+function cancelRoomForm() {
+  document.getElementById('roomForm').style.display = 'none';
+  document.getElementById('addRoomBtn').style.display = 'block';
+  editingRoomId = null;
+}
+
+function saveRoom() {
+  const name = document.getElementById('roomName').value.trim();
+  if (!name) return showToast('الرجاء إدخال اسم القاعة', 'error');
+  const sec = getCurrentSection();
+  if (editingRoomId) {
+    const r = sec.rooms.find(x => x.id === editingRoomId);
+    r.name = name;
+  } else {
+    sec.rooms.push({ id: uid('rm'), name: name });
+  }
+  cancelRoomForm();
+  renderRoomList();
+  scheduleAutoSave();
+}
+
+function deleteRoom(id) {
+  const sec = getCurrentSection();
+  const usedCount = sec.subjects.filter(s => s.roomId === id).length;
+  const r = sec.rooms.find(x => x.id === id);
+  if (usedCount > 0) {
+    if (!confirm(`القاعة "${r.name}" مرتبطة بـ ${usedCount} مادة. سيتم إلغاء ربطها. متابعة؟`)) return;
+    sec.subjects.forEach(s => { if (s.roomId === id) s.roomId = null; });
+  } else {
+    if (!confirm(`حذف القاعة "${r.name}"؟`)) return;
+  }
+  sec.rooms = sec.rooms.filter(x => x.id !== id);
+  renderRoomList();
+  scheduleAutoSave();
+}
+
+// ============== LEVEL MGMT ==============
+function openAddLevelModal() {
+  editingLevelId = null;
+  document.getElementById('levelModalTitle').textContent = 'إضافة مستوى';
+  document.getElementById('levelName').value = '';
+  showModal('levelModal');
+  setTimeout(() => document.getElementById('levelName').focus(), 100);
+}
+function openEditLevelModal(levelId) {
+  const level = getCurrentSection().levels.find(l => l.id === levelId);
+  if (!level) return;
+  editingLevelId = levelId;
+  document.getElementById('levelModalTitle').textContent = 'تعديل اسم المستوى';
+  document.getElementById('levelName').value = level.name;
+  showModal('levelModal');
+  setTimeout(() => {
+    const input = document.getElementById('levelName');
+    input.focus();
+    input.select();
+  }, 100);
+}
+function saveLevel() {
+  const name = document.getElementById('levelName').value.trim();
+  if (!name) return showToast('الرجاء إدخال اسم المستوى', 'error');
+  const sec = getCurrentSection();
+  if (editingLevelId) {
+    if (sec.levels.some(l => l.name === name && l.id !== editingLevelId)) {
+      return showToast('هذا الاسم مستخدم لمستوى آخر', 'error');
+    }
+    const level = sec.levels.find(l => l.id === editingLevelId);
+    level.name = name;
+  } else {
+    if (sec.levels.some(l => l.name === name)) return showToast('هذا المستوى موجود مسبقاً', 'error');
+    const newLevel = { id: uid('lvl'), name };
+    sec.levels.push(newLevel);
+    sec.activeLevelId = newLevel.id;
+  }
+  closeModal('levelModal');
+  renderAll();
+  scheduleAutoSave();
+}
+function reorderLevel(sourceId, targetId, position) {
+  if (sourceId === targetId) return;
+  const sec = getCurrentSection();
+  const sourceIdx = sec.levels.findIndex(l => l.id === sourceId);
+  if (sourceIdx === -1) return;
+  const [movedLevel] = sec.levels.splice(sourceIdx, 1);
+  let insertIdx = sec.levels.findIndex(l => l.id === targetId);
+  if (insertIdx === -1) {
+    sec.levels.push(movedLevel);
+  } else {
+    if (position === 'below') insertIdx++;
+    sec.levels.splice(insertIdx, 0, movedLevel);
+  }
+  renderAll();
+  scheduleAutoSave();
+}
+function deleteLevel(levelId) {
+  const sec = getCurrentSection();
+  const level = sec.levels.find(l => l.id === levelId);
+  if (!level) return;
+  if (!confirm(`حذف المستوى "${level.name}" سيؤدي إلى حذف حصصه ومواده. هل أنت متأكد؟`)) return;
+  sec.levels = sec.levels.filter(l => l.id !== levelId);
+  sec.subjects = sec.subjects.filter(s => s.levelId !== levelId);
+  Object.keys(sec.schedule).forEach(key => {
+    if (key.startsWith(levelId + '|')) delete sec.schedule[key];
+  });
+  if (sec.activeLevelId === levelId) sec.activeLevelId = sec.levels[0]?.id || null;
+  renderAll();
+  scheduleAutoSave();
+}
+
+// ============== SECTION MGMT ==============
+function openNewSectionModal() {
+  document.getElementById('sectionName').value = '';
+  showModal('sectionModal');
+  setTimeout(() => document.getElementById('sectionName').focus(), 100);
+}
+function saveNewSection() {
+  const name = document.getElementById('sectionName').value.trim();
+  if (!name) return showToast('الرجاء إدخال اسم القسم', 'error');
+  const secId = uid('sec');
+  state.sections[secId] = {
+    name,
+    levels: [], trainers: [], rooms: [], subjects: [], schedule: {},
+    activeLevelId: null
+  };
+  state.currentSection = secId;
+  closeModal('sectionModal');
+  renderAll();
+  scheduleAutoSave();
+}
+function deleteCurrentSection() {
+  if (Object.keys(state.sections).length <= 1) return showToast('لا يمكن حذف القسم الوحيد', 'error');
+  const sec = getCurrentSection();
+  if (!confirm(`حذف القسم "${sec.name}"؟ سيتم حذف جميع بياناته.`)) return;
+  delete state.sections[state.currentSection];
+  state.currentSection = Object.keys(state.sections)[0];
+  renderAll();
+  scheduleAutoSave();
+}
+function clearSchedule() {
+  if (!confirm('سيتم مسح جميع الحصص من الجدول الحالي (المواد والمدربون والقاعات تبقى محفوظة). هل أنت متأكد؟')) return;
+  const sec = getCurrentSection();
+  sec.schedule = {};
+  renderGrid();
+  scheduleAutoSave();
+}
+
+// ============== FILE I/O ==============
+function saveToFile() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `جداول_الأقسام_${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('تم حفظ الملف على جهازك', 'success');
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported.sections) throw new Error('Invalid format');
+      if (!confirm('سيتم استبدال جميع البيانات الحالية. هل أنت متأكد؟')) return;
+      state = migrateAnyToV3(imported);
+      if (!state.currentSection || !state.sections[state.currentSection]) {
+        state.currentSection = Object.keys(state.sections)[0];
+      }
+      renderAll();
+      scheduleAutoSave();
+      showToast('تم فتح الملف بنجاح', 'success');
+    } catch (err) {
+      showToast('ملف غير صالح', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============== HELPERS ==============
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function showToast(msg, type = '', duration = 2500) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show ' + type;
+  setTimeout(() => toast.classList.remove('show'), duration);
+}
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : String(str);
+  return div.innerHTML;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.show').forEach(m => m.classList.remove('show'));
+  }
+});
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) backdrop.classList.remove('show');
+  });
+});
+
+// Allow dropping a placed lesson back to the palette to return it
+(function setupPaletteDropReturn() {
+  const paletteEl = document.getElementById('palette');
+  paletteEl.addEventListener('dragover', (e) => {
+    if (draggedFromKey) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      paletteEl.classList.add('drag-return');
+    }
+  });
+  paletteEl.addEventListener('dragleave', (e) => {
+    if (!paletteEl.contains(e.relatedTarget)) paletteEl.classList.remove('drag-return');
+  });
+  paletteEl.addEventListener('drop', (e) => {
+    e.preventDefault();
+    paletteEl.classList.remove('drag-return');
+    if (draggedFromKey) {
+      const sec = getCurrentSection();
+      delete sec.schedule[draggedFromKey];
+      renderAll();
+      scheduleAutoSave();
+      showToast('تم إرجاع المادة إلى اللوحة', 'success');
+    }
+  });
+})();
+
+loadFromStorage();
+</script>
+
+</body>
+</html>
